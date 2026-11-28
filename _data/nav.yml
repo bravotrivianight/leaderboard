@@ -1,3 +1,6 @@
-# Add pages here as they are built: - title: Join / Sign up
-#   url: /join/
-[]
+- title: Join
+  url: /join/
+- title: Rename your team
+  url: /rename/
+- title: Privacy
+  url: /privacy/

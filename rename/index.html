@@ -1,0 +1,24 @@
+---
+layout: default
+title: Rename your team
+permalink: /rename/
+script: /assets/js/rename.js
+---
+<h2>Rename your team</h2>
+<p class="lede">After each trivia night's scores are posted, your <strong>team captain</strong> can pick a new name for about a week. The old name sticks around on the leaderboard as <em>"New Name formerly Old Name"</em>. One rename per night!</p>
+
+<noscript><p>This page needs JavaScript to work.</p></noscript>
+
+<form id="form" class="form">
+  <div class="field">
+    <label for="email">Your email (the captain's)</label>
+    <input type="email" id="email" maxlength="254" required autocomplete="email" inputmode="email">
+  </div>
+  <div class="field">
+    <label for="name">New team name</label>
+    <input type="text" id="name" maxlength="50" required autocomplete="off" autocapitalize="words" spellcheck="false">
+  </div>
+  <p id="result" class="notice" role="status" hidden></p>
+  <button type="submit" id="submit">Rename my team</button>
+</form>
+<p class="lede"><a href="{{ '/' | relative_url }}">Back to the leaderboard</a></p>

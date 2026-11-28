@@ -1,0 +1,3 @@
+
+[functions.unsubscribe]
+verify_jwt = false

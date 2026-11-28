@@ -1,0 +1,30 @@
+---
+layout: default
+title: Privacy
+permalink: /privacy/
+---
+<h2>Privacy (the short, honest version)</h2>
+
+<h3>What we collect</h3>
+<p>Just two things: a <strong>team name</strong> and your <strong>email address</strong>. No real names, no phone numbers, no location, and no tracking or advertising cookies.</p>
+
+<h3>What the public sees</h3>
+<p>Team names and team points. Individual players are never shown, and emails are never shown to anyone.</p>
+
+<h3>How your email is stored</h3>
+<p>Before your email is saved, it's turned into two things:</p>
+<ul>
+  <li>a <strong>one-way fingerprint</strong>, so we can recognize you when you come back (it can't be turned back into your email), and</li>
+  <li>an <strong>encrypted copy</strong> that can only be unlocked with a private key that the organizers keep offline. The website and database never hold that key.</li>
+</ul>
+<p>So even someone who got a copy of our database couldn't read your email.</p>
+
+<h3>How we use it</h3>
+<p>If you tick the box when you sign up, the organizers may email you about Bravo Trivia Night (announcements, prizes, schedule changes). That's all. We don't sell or share emails.</p>
+
+<h3>Unsubscribing and deleting</h3>
+<p>You can <a href="{{ '/unsubscribe/' | relative_url }}">unsubscribe</a> at any time and we'll stop contacting you. Your team keeps its points, and we keep your encrypted email only so we still recognize you if you come back.
+{% if site.contact_email and site.contact_email != "" and site.contact_email contains "@" %}If you'd like your data deleted entirely, email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.{% else %}If you'd like your data deleted entirely, ask one of the organizers at trivia night.{% endif %}</p>
+
+<h3>Why the QR code?</h3>
+<p>Signing up requires scanning the code at the venue. It changes every day, which keeps bots from filling the leaderboard with fake teams.</p>

@@ -1,6 +1,6 @@
 /* Tiny helper shared by every page. Talks to Supabase using only the PUBLIC anon key.
-   Team names are always put on the page with textContent, never innerHTML,
-   so a name like "<script>" is shown as plain text. */
+   Team names and emails are always put on the page with textContent, never innerHTML,
+   so something like "<script>" is shown as plain text. */
 (function () {
   "use strict";
   var cfg = window.TRIVIA || {};
@@ -28,6 +28,23 @@
     });
   }
 
+  /** Calls a server function (signup, join, rename...). Resolves {status, data} even for 4xx/5xx. */
+  function callFunction(name, opts) {
+    opts = opts || {};
+    var url = cfg.supabaseUrl + "/functions/v1/" + name;
+    if (opts.query) url += "?" + new URLSearchParams(opts.query).toString();
+    var init = { method: opts.body ? "POST" : "GET" };
+    if (opts.body) {
+      init.headers = { "Content-Type": "application/json" };
+      init.body = JSON.stringify(opts.body);
+    }
+    return fetch(url, init).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { status: res.status, data: data || {} };
+      });
+    });
+  }
+
   /** "2026-12-03" -> "Dec 3, 2026" without timezone shifting the day. */
   function fmtDate(iso) {
     var p = String(iso || "").split("-");
@@ -44,5 +61,7 @@
     return n;
   }
 
-  window.TriviaAPI = { cfg: cfg, configured: configured, rpc: rpc, fmtDate: fmtDate, el: el };
+  window.TriviaAPI = {
+    cfg: cfg, configured: configured, rpc: rpc, callFunction: callFunction, fmtDate: fmtDate, el: el,
+  };
 })();

@@ -1,0 +1,67 @@
+---
+layout: default
+title: Join
+permalink: /join/
+script: /assets/js/join.js
+---
+<h2>&#11088; Join the Fun! &#11088;</h2>
+
+<noscript><p>This page needs JavaScript to work. Sorry! (It was 1998 once.)</p></noscript>
+
+<p id="state-loading" class="status">Checking your QR code...</p>
+
+<div id="state-noscan" hidden>
+  <p class="lede">To sign up or switch teams, <strong>scan the QR code at the venue</strong> on trivia night.</p>
+  <p class="lede">Already on a team? You can <a href="{{ '/rename/' | relative_url }}">rename it</a>, or peek at the <a href="{{ '/' | relative_url }}">leaderboard</a>.</p>
+</div>
+
+<div id="state-expired" hidden>
+  <p class="notice err">This QR code has expired. Please scan the fresh one at the venue.</p>
+</div>
+
+<div id="state-error" hidden>
+  <p class="notice err">We couldn't reach the server. Please refresh the page in a minute.</p>
+</div>
+
+<div id="state-done" hidden>
+  <h3 id="done-title"></h3>
+  <p id="done-msg"></p>
+  <p class="lede">
+    <a href="{{ '/' | relative_url }}">See the leaderboard</a> |
+    <button type="button" id="back">Go back</button>
+  </p>
+</div>
+
+<form id="state-form" class="form" hidden>
+  <fieldset class="modes">
+    <legend>What are you up to?</legend>
+    <label class="mode"><input type="radio" name="mode" id="mode-new" value="new" checked> Start a new team</label>
+    <label class="mode"><input type="radio" name="mode" id="mode-join" value="join"> Join an existing team</label>
+  </fieldset>
+  <p id="mode-help" class="hint"></p>
+
+  <div class="field">
+    <label for="team" id="team-label">Team name</label>
+    <input type="text" id="team" name="team" maxlength="50" required autocomplete="off" autocapitalize="words" spellcheck="false">
+    <datalist id="team-list"></datalist>
+  </div>
+
+  <div class="field">
+    <label for="email">Your email</label>
+    <input type="email" id="email" name="email" maxlength="254" required autocomplete="email" inputmode="email">
+  </div>
+
+  <div class="field check">
+    <label><input type="checkbox" id="contact"> Yes, you may email me about Bravo Trivia Night (announcements, prizes). I can unsubscribe any time.</label>
+  </div>
+
+  <!-- Honeypot: invisible to people. Bots tend to fill it in, and then we ignore them. -->
+  <div class="hp" aria-hidden="true">
+    <label>Leave this empty <input type="text" id="hp-extra" name="hp-extra" tabindex="-1" autocomplete="off"></label>
+  </div>
+
+  <p class="hint">Your email is scrambled and encrypted before it is saved, and only your team name and points ever appear on the site. <a href="{{ '/privacy/' | relative_url }}">Privacy details</a></p>
+
+  <p id="form-error" class="notice err" role="alert" hidden></p>
+  <button type="submit" id="submit">Create my team</button>
+</form>

@@ -5,6 +5,7 @@ description: Team standings for Bravo Trivia Night. Scan the QR code at the bar 
 # change baseurl to "" (empty).
 url: "https://bravotrivianight.github.io"
 baseurl: "/leaderboard"
+contact_email: "bravotrivianight@gmail.com"
 
 # PUBLIC values, safe to commit. Find the anon/publishable key in Supabase:
 # Project Settings > API. NEVER put the service_role key here.
