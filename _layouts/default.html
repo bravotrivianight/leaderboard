@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ site.description }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <script>
+    window.TRIVIA = {
+      supabaseUrl: {{ site.supabase_url | jsonify }},
+      anonKey: {{ site.supabase_anon_key | jsonify }},
+      base: {{ site.baseurl | jsonify }}
+    };
+  </script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <p class="marquee" aria-hidden="true"><span>&#9733; WELCOME TO THE BRAVO TRIVIA NIGHT HOMEPAGE &#9733; SIGN OUR GUESTBOOK &#9733; BEST VIEWED IN NETSCAPE NAVIGATOR AT 800x600 &#9733;</span></p>
+      <h1>
+        <img src="{{ '/assets/img/star.gif' | relative_url }}" alt="" width="32" height="32">
+        <a href="{{ '/' | relative_url }}">{{ site.title }}</a>
+        <img src="{{ '/assets/img/star.gif' | relative_url }}" alt="" width="32" height="32">
+      </h1>
+      <div class="rainbow" role="presentation"></div>
+      <nav aria-label="Main">
+        <a href="{{ '/' | relative_url }}">Leaderboard</a>
+        {% for item in site.data.nav %}
+        <span aria-hidden="true">|</span>
+        <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+        {% endfor %}
+      </nav>
+    </header>
+
+    <main>
+      {{ content }}
+    </main>
+
+    <footer>
+      <div class="rainbow" role="presentation"></div>
+      <p><img src="{{ '/assets/img/construction.gif' | relative_url }}" alt="Under construction" width="88" height="31"></p>
+      <p>This page is always under construction. Made with &hearts; and a text editor.</p>
+      <p class="small">We never store your email in plain text. <em>You are visitor number</em> <span class="counter">&infin;</span></p>
+    </footer>
+  </div>
+  <script src="{{ '/assets/js/api.js' | relative_url }}"></script>
+  {% if page.script %}<script src="{{ page.script | relative_url }}"></script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "devDependencies": {
+    "libsodium-wrappers": "^0.8.4",
+    "supabase": "^3.4.0"
+  },
+  "name": "leaderboard",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "dependencies": {
+    "eciesjs": "^0.5.0",
+    "jose": "^6.2.18"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bravotrivianight/leaderboard.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bravotrivianight/leaderboard/issues"
+  },
+  "homepage": "https://github.com/bravotrivianight/leaderboard#readme"
+}

@@ -1,0 +1,14 @@
+
+# Public functions: we protect them ourselves (rotating QR token, signed tickets,
+# honeypot, rate limits), and this avoids API-key-format problems with JWT checks.
+[functions.check-token]
+verify_jwt = false
+
+[functions.signup]
+verify_jwt = false
+
+[functions.join]
+verify_jwt = false
+
+[functions.rename]
+verify_jwt = false

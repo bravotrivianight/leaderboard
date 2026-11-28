@@ -1,0 +1,45 @@
+---
+layout: default
+script: /assets/js/leaderboard.js
+---
+<h2>&#127942; The Leaderboard &#127942;</h2>
+
+<noscript><p>This page needs JavaScript to show the standings. Sorry! (It was 1998 once.)</p></noscript>
+
+<p class="lede">
+  Standings after: <span class="when" id="when">...</span>
+  <img src="{{ '/assets/img/new.gif' | relative_url }}" alt="" width="38" height="16">
+  <br>Teams on the board: <strong id="team-count">0</strong>
+</p>
+
+<div class="controls">
+  <label id="season-wrap" hidden>Season
+    <select id="season"><option value="">All time</option></select>
+  </label>
+  <label>Night
+    <select id="night"><option value="">Latest night</option></select>
+  </label>
+  <label>Find your team
+    <input type="search" id="search" maxlength="50" placeholder="Type a team name" autocomplete="off">
+  </label>
+</div>
+
+<p id="status" class="status">Loading...</p>
+
+<div class="table-wrap" id="table-wrap" hidden>
+  <table class="board">
+    <caption>Team standings</caption>
+    <thead>
+      <tr>
+        <th class="num" scope="col">#</th>
+        <th scope="col">Team</th>
+        <th class="num" scope="col">Points</th>
+        <th class="num" scope="col">Last night</th>
+        <th scope="col" title="Places moved since the previous night">Move</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<p class="more" id="more" hidden><button type="button" id="show-all">Show all teams</button></p>

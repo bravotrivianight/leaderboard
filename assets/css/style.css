@@ -1,0 +1,138 @@
+/* Geocities-era theme. Everything colored comes from these variables. */
+:root {
+  --bg: #000022;
+  --panel: #000066;
+  --text: #f2f2ff;
+  --yellow: #ffff33;
+  --cyan: #33ffff;
+  --pink: #ff66ff;
+  --lime: #66ff66;
+  --red: #ff4444;
+  --link: #66ccff;
+  --visited: #ff99ff;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 16px/1.5 "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive, sans-serif;
+  background:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 80px, #ffe, transparent),
+    radial-gradient(2px 2px at 150px 20px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 140px, #cff, transparent),
+    radial-gradient(1px 1px at 180px 120px, #fff, transparent),
+    radial-gradient(2px 2px at 120px 170px, #ffc, transparent),
+    var(--bg);
+  background-size: 200px 200px;
+  min-height: 100vh;
+}
+
+/* A second star layer that twinkles */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(2px 2px at 40px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 130px 40px, #ff9, transparent),
+    radial-gradient(2px 2px at 170px 150px, #9ff, transparent),
+    radial-gradient(1px 1px at 20px 170px, #fff, transparent);
+  background-size: 230px 230px;
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+@keyframes scroll-left { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+.page { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 8px 12px 32px; }
+
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+a:hover { color: var(--yellow); }
+
+/* Header */
+.masthead { text-align: center; }
+.masthead h1 {
+  margin: 8px 0;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 #ff00aa, 6px 6px 0 #440066;
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+}
+.masthead h1 a { color: inherit; text-decoration: none; }
+
+.marquee { overflow: hidden; white-space: nowrap; margin: 0; background: #220044; border: 2px ridge var(--pink); color: var(--lime); font-weight: bold; }
+.marquee span { display: inline-block; padding-left: 100%; animation: scroll-left 22s linear infinite; }
+
+.rainbow { height: 6px; margin: 8px 0; background: url("../img/rainbow.gif") repeat-x; image-rendering: pixelated; }
+
+nav { margin: 6px 0 14px; }
+nav a { font-weight: bold; margin: 0 6px; }
+
+/* Content panels */
+main { background: rgba(0, 0, 80, 0.85); border: 4px ridge var(--cyan); padding: 14px 16px; }
+main h2 { color: var(--cyan); margin-top: 0; text-align: center; }
+.lede { text-align: center; margin: 0 0 12px; }
+.lede .when { color: var(--yellow); font-weight: bold; }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
+.controls label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--lime); gap: 2px; }
+select, input[type="search"] {
+  font: inherit; color: #000; background: #ffffcc; border: 2px inset #999; padding: 3px 6px; max-width: 100%;
+}
+
+/* The status line: loading / errors / empty state */
+.status { text-align: center; padding: 10px; border: 2px dashed var(--pink); margin: 10px 0; }
+.status.error { border-color: var(--red); color: #ffbbbb; }
+.status[hidden] { display: none; }
+
+/* Leaderboard table */
+.table-wrap { overflow-x: auto; }
+table.board { width: 100%; border-collapse: separate; border-spacing: 2px; background: #000044; }
+table.board caption { position: absolute; left: -9999px; }
+table.board th { background: var(--panel); color: var(--yellow); border: 2px outset #6666ff; padding: 4px 8px; text-align: left; }
+table.board td { background: #00003a; border: 1px solid #2a2a99; padding: 4px 8px; }
+table.board td.num, table.board th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.board td.team { word-break: break-word; overflow-wrap: anywhere; }
+table.board tr.top1 td { background: #4a3d00; font-weight: bold; }
+table.board tr.top2 td { background: #3a3a44; }
+table.board tr.top3 td { background: #3d2200; }
+.place { white-space: nowrap; }
+.move { text-align: center; white-space: nowrap; font-weight: bold; }
+.move.up { color: var(--lime); }
+.move.down { color: var(--red); }
+.move.same { color: #aaaacc; }
+.move.new { color: var(--yellow); animation: blink 1s steps(2, start) infinite; }
+
+button {
+  font: inherit; cursor: pointer; padding: 4px 14px; color: #000; background: #c0c0c0;
+  border: 3px outset #eee;
+}
+button:active { border-style: inset; }
+.more { text-align: center; margin: 12px 0 0; }
+
+/* Footer */
+footer { text-align: center; margin-top: 16px; font-size: 0.9rem; }
+footer .small { font-size: 0.75rem; color: #aab; }
+.counter { font-family: "Courier New", monospace; background: #000; color: var(--lime); padding: 0 6px; border: 2px inset #666; }
+
+noscript p { background: var(--red); color: #fff; padding: 8px; text-align: center; }
+
+@media (max-width: 520px) {
+  table.board th, table.board td { padding: 3px 4px; font-size: 0.9rem; }
+}
+
+/* Be kind to people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .marquee span, .move.new { animation: none; }
+  .marquee span { padding-left: 0; }
+}
