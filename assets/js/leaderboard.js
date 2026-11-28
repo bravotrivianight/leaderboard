@@ -6,7 +6,9 @@
 
   var PAGE_SIZE = 50;       // rows shown before "show all"
   var SEARCH_LIMIT = 200;   // max rows while searching
-  var state = { rows: [], events: [], showAll: false };
+  var NO_SCORES = "No scores yet! Come play trivia and be the first on the board.";
+  var NOT_FOUND = "No team found with that name. Check the spelling!";
+  var state = { rows: [], events: [], waiting: [], showAll: false };
 
   function setStatus(msg, kind) {
     var s = $("status");
@@ -63,10 +65,24 @@
 
   var MEDALS = { 1: "\uD83E\uDD47", 2: "\uD83E\uDD48", 3: "\uD83E\uDD49" };
 
+  function matches(name, q) { return String(name).toLowerCase().indexOf(q) !== -1; }
+
+  /** The collapsed "registered, waiting for first score" list. Returns how many names are showing. */
+  function renderWaiting(q) {
+    var names = q ? state.waiting.filter(function (n) { return matches(n, q); }) : state.waiting;
+    var box = $("waiting");
+    var list = $("waiting-list");
+    list.textContent = "";
+    names.forEach(function (n) { list.appendChild(el("li", "", n)); });
+    $("waiting-count").textContent = q ? names.length + " of " + state.waiting.length : String(state.waiting.length);
+    box.hidden = names.length === 0;
+    if (q && names.length) box.open = true;   // a search hit in here should be visible, not hidden away
+    return names.length;
+  }
+
   function render() {
     var q = $("search").value.trim().toLowerCase();
-    var rows = state.rows;
-    if (q) rows = rows.filter(function (r) { return r.display_name.toLowerCase().indexOf(q) !== -1; });
+    var rows = q ? state.rows.filter(function (r) { return matches(r.display_name, q); }) : state.rows;
 
     var limit = q ? SEARCH_LIMIT : (state.showAll ? rows.length : PAGE_SIZE);
     var anyPrev = state.rows.some(function (r) { return r.prev_place !== null; });
@@ -88,12 +104,15 @@
       tbody.appendChild(tr);
     });
 
+    $("table-wrap").hidden = rows.length === 0;
     var hidden = rows.length - Math.min(rows.length, limit);
-    var more = $("more");
-    more.hidden = !(hidden > 0 && !q);
+    $("more").hidden = !(hidden > 0 && !q);
     $("show-all").textContent = "Show all " + rows.length + " teams";
-    if (q && rows.length === 0) setStatus("No teams found with that name. Check the spelling!", "");
-    else if (state.rows.length) setStatus("");
+
+    var waitingHits = renderWaiting(q);
+    if (q && !rows.length && !waitingHits) setStatus(NOT_FOUND);
+    else if (!state.rows.length && !q) setStatus(NO_SCORES);
+    else setStatus("");
   }
 
   function describeNight() {
@@ -114,13 +133,7 @@
       state.showAll = false;
       describeNight();
       $("team-count").textContent = rows.length;
-      if (!rows.length) {
-        $("table-wrap").hidden = true;
-        $("more").hidden = true;
-        setStatus("No scores yet! Come play trivia and be the first on the board.");
-        return;
-      }
-      $("table-wrap").hidden = false;
+      if (!rows.length) $("waiting").open = true;   // empty board: show who has signed up
       render();
     });
   }
@@ -136,9 +149,15 @@
       setStatus("This site isn't connected yet: add the Supabase anon key to _config.yml.", "error");
       return;
     }
-    Promise.all([api.rpc("get_seasons"), api.rpc("get_recent_events", { p_limit: 40 })])
+    // The waiting list is a nicety: if it fails to load, the leaderboard still works.
+    var waiting = api.rpc("get_unranked_teams", { p_days: 60 })
+      .then(function (rows) { return rows.map(function (r) { return r.team_name; }); })
+      .catch(function () { return []; });
+
+    Promise.all([api.rpc("get_seasons"), api.rpc("get_recent_events", { p_limit: 40 }), waiting])
       .then(function (res) {
         state.events = res[1];
+        state.waiting = res[2];
         fillSeasons(res[0]);
         fillNights();
         return load();

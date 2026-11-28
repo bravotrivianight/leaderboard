@@ -49,31 +49,55 @@
     showError("");
     if (mode === "new") {
       $("team-label").textContent = "Pick a team name";
-      $("team").removeAttribute("list");
+      $("team-results").textContent = "";
+      $("team-results").hidden = true;
       $("mode-help").textContent = "You'll be the team captain. You can rename the team after each trivia night, and teammates can join it with any name it has used.";
     } else {
       $("team-label").textContent = "Find your team (start typing)";
-      $("team").setAttribute("list", "team-list");
       $("mode-help").textContent = "Search by the team's current name or any former name. If you're on another team, you'll be moved.";
     }
     refreshSubmit();
   }
 
-  function suggest() {
-    clearTimeout(state.searchTimer);
-    var q = $("team").value.trim();
-    if (state.mode !== "join" || q.length < 2) return;
-    state.searchTimer = setTimeout(function () {
-      api.rpc("search_teams", { p_query: q }).then(function (rows) {
-        var list = $("team-list");
-        list.textContent = "";
-        rows.forEach(function (r) {
-          var o = document.createElement("option");
-          o.value = r.team_name;
-          list.appendChild(o);
+  /** Live team search. Shows matches as a visible list (tap one to pick it) or a clear "not found" line. */
+  function bindSearch(input, list, opts) {
+    var timer = null;
+    var seq = 0;
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var mine = ++seq;
+      var q = input.value.trim();
+      list.textContent = "";
+      list.hidden = true;
+      if (q.length < 2 || (opts.enabled && !opts.enabled())) return;
+      timer = setTimeout(function () {
+        api.rpc("search_teams", { p_query: q }).then(function (rows) {
+          if (mine !== seq) return;               // a newer keystroke replaced this search
+          list.textContent = "";
+          if (!rows.length) {
+            list.appendChild(el("li", "none", opts.emptyText));
+          }
+          rows.forEach(function (r) {
+            var li = el("li");
+            if (opts.onPick) {
+              var b = el("button", "pick", r.team_name);
+              b.type = "button";
+              b.addEventListener("click", function () { opts.onPick(r.team_name); });
+              li.appendChild(b);
+            } else {
+              li.textContent = r.team_name;
+            }
+            list.appendChild(li);
+          });
+          list.hidden = false;
+        }).catch(function () {
+          if (mine !== seq) return;
+          list.textContent = "";
+          list.appendChild(el("li", "none", "Search isn't working right now. You can still type the exact team name."));
+          list.hidden = false;
         });
-      }).catch(function () { /* suggestions are a nicety; ignore failures */ });
-    }, 250);
+      }, 250);
+    });
   }
 
   var ERRORS = {
@@ -151,11 +175,25 @@
   function init() {
     if (!api.configured()) { show("state-error"); return; }
     state.token = new URLSearchParams(window.location.search).get("t");
-    if (!state.token) { show("state-noscan"); return; }
+    if (!state.token) {
+      show("state-noscan");
+      bindSearch($("lookup"), $("lookup-results"), {
+        emptyText: "No registered team with that name yet. Check the spelling, or start a new team at the venue.",
+      });
+      return;
+    }
 
     $("mode-new").addEventListener("change", function () { setMode("new"); });
     $("mode-join").addEventListener("change", function () { setMode("join"); });
-    $("team").addEventListener("input", suggest);
+    bindSearch($("team"), $("team-results"), {
+      enabled: function () { return state.mode === "join"; },
+      emptyText: "No team found with that name. Check the spelling, or switch to \"Start a new team\".",
+      onPick: function (name) {
+        $("team").value = name;
+        $("team-results").textContent = "";
+        $("team-results").hidden = true;
+      },
+    });
     $("state-form").addEventListener("submit", submit);
     $("back").addEventListener("click", function () { showError(""); show("state-form"); });
     setMode("new");

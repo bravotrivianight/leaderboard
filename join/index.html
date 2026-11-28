@@ -13,6 +13,15 @@ script: /assets/js/join.js
 <div id="state-noscan" hidden>
   <p class="lede">To sign up or switch teams, <strong>scan the QR code at the venue</strong> on trivia night.</p>
   <p class="lede">Already on a team? You can <a href="{{ '/rename/' | relative_url }}">rename it</a>, or peek at the <a href="{{ '/' | relative_url }}">leaderboard</a>.</p>
+
+  <div class="form">
+    <div class="field">
+      <label for="lookup">Is your team already registered? Look it up:</label>
+      <input type="search" id="lookup" maxlength="50" autocomplete="off" spellcheck="false" placeholder="Type at least 2 letters">
+    </div>
+    <ul id="lookup-results" class="results" aria-live="polite" hidden></ul>
+    <p class="hint">Found it? To join, scan the QR code at the venue on trivia night.</p>
+  </div>
 </div>
 
 <div id="state-expired" hidden>
@@ -43,7 +52,7 @@ script: /assets/js/join.js
   <div class="field">
     <label for="team" id="team-label">Team name</label>
     <input type="text" id="team" name="team" maxlength="50" required autocomplete="off" autocapitalize="words" spellcheck="false">
-    <datalist id="team-list"></datalist>
+    <ul id="team-results" class="results" aria-live="polite" hidden></ul>
   </div>
 
   <div class="field">
