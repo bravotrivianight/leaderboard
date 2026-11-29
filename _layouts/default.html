@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
   <meta name="description" content="{{ site.description }}">
+  {% if page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <script>
     window.TRIVIA = {
       supabaseUrl: {{ site.supabase_url | jsonify }},
       anonKey: {{ site.supabase_anon_key | jsonify }},
-      base: {{ site.baseurl | jsonify }}
+      base: {{ site.baseurl | jsonify }},
+      siteUrl: {{ site.url | jsonify }}
     };
   </script>
 </head>
@@ -46,6 +48,7 @@
     </footer>
   </div>
   <script src="{{ '/assets/js/api.js' | relative_url }}"></script>
-  {% if page.script %}<script src="{{ page.script | relative_url }}"></script>{% endif %}
+  {% for s in page.scripts %}<script src="{{ s | relative_url }}"></script>
+  {% endfor %}{% if page.script %}<script src="{{ page.script | relative_url }}"></script>{% endif %}
 </body>
 </html>

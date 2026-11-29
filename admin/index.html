@@ -1,0 +1,149 @@
+---
+layout: default
+title: Admin
+permalink: /admin/
+noindex: true
+scripts:
+  - /assets/js/vendor/qrcode.js
+  - /assets/js/scores-lib.js
+script: /assets/js/admin.js
+---
+<h2>&#128273; Admin</h2>
+
+<noscript><p>The admin page needs JavaScript.</p></noscript>
+<p id="boot" class="status">Loading...</p>
+
+<!-- ============ Login ============ -->
+<form id="login" class="form" hidden>
+  <div class="field"><label for="login-email">Email</label>
+    <input type="email" id="login-email" autocomplete="username" required></div>
+  <div class="field"><label for="login-password">Password</label>
+    <input type="password" id="login-password" autocomplete="current-password" required></div>
+  <p id="login-error" class="notice err" role="alert" hidden></p>
+  <button type="submit" id="login-submit">Log in</button>
+</form>
+
+<!-- ============ Signed-in app ============ -->
+<div id="app" hidden>
+  <p class="who">Signed in as <strong id="who"></strong> <button type="button" id="logout" class="small">Log out</button></p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="qr" role="tab">Tonight's QR code</button>
+    <button type="button" class="tab" data-tab="scores" role="tab">Enter scores</button>
+    <button type="button" class="tab" data-tab="history" role="tab">History &amp; undo</button>
+  </div>
+
+  <!-- ---------- QR ---------- -->
+  <section id="tab-qr">
+    <div id="qr-stage" class="qr-stage">
+      <canvas id="qr-canvas" width="296" height="296" aria-label="QR code to join Bravo Trivia Night"></canvas>
+      <p id="qr-caption" class="qr-caption"></p>
+    </div>
+    <p class="hint no-print">Players scan this to sign up or join a team. The code changes every day, so a photo of it stops working.</p>
+    <div class="field no-print"><label for="qr-link">Link in the QR code</label>
+      <input type="text" id="qr-link" readonly></div>
+    <p class="actions no-print">
+      <button type="button" id="copy-link">Copy link</button>
+      <button type="button" id="qr-full">Full screen</button>
+      <button type="button" id="qr-print">Print</button>
+      <button type="button" id="qr-new">Make a new code</button>
+    </p>
+    <p id="qr-expiry" class="hint no-print"></p>
+    <p id="qr-error" class="notice err" role="alert" hidden></p>
+  </section>
+
+  <!-- ---------- Scores ---------- -->
+  <section id="tab-scores" hidden>
+    <form id="event-form" class="card" onsubmit="return false">
+      <h3>1. About the night</h3>
+      <div class="grid2">
+        <div class="field"><label for="ev-date">Date</label><input type="date" id="ev-date" required></div>
+        <div class="field"><label for="ev-theme">Theme</label>
+          <input type="text" id="ev-theme" maxlength="80" list="theme-list" autocomplete="off">
+          <datalist id="theme-list"></datalist></div>
+        <div class="field"><label for="ev-format">Type of event</label>
+          <select id="ev-format">
+            <option value="regular">Regular trivia night</option>
+            <option value="brunch">Brunch</option>
+            <option value="pop_up">Pop-up</option>
+            <option value="private">Private event</option>
+          </select></div>
+        <div class="field"><label for="ev-slot">Time slot</label>
+          <select id="ev-slot"><option value="main">Main (evening)</option><option value="early">Early</option></select></div>
+      </div>
+      <p class="check"><label><input type="checkbox" id="ev-counts" checked> Counts toward the leaderboard</label>
+        <span class="hint" id="ev-counts-hint"></span></p>
+      <details>
+        <summary>More details (optional)</summary>
+        <div class="grid2">
+          <p class="check"><label><input type="checkbox" id="ev-drag"> Drag performer tonight</label></p>
+          <div class="field"><label for="ev-performer">Performer</label><input type="text" id="ev-performer" maxlength="80"></div>
+          <div class="field"><label for="ev-host">Host</label><input type="text" id="ev-host" maxlength="80"></div>
+          <div class="field"><label for="ev-headcount">Headcount</label><input type="number" id="ev-headcount" min="0" inputmode="numeric">
+            <label class="inline"><input type="checkbox" id="ev-estimated"> estimate</label></div>
+          <p class="check"><label><input type="checkbox" id="ev-ticketed"> Ticketed</label></p>
+          <p class="check"><label><input type="checkbox" id="ev-soldout"> Sold out</label></p>
+        </div>
+        <div class="field"><label for="ev-notes">Notes</label><textarea id="ev-notes" rows="2" maxlength="500"></textarea></div>
+      </details>
+    </form>
+
+    <div class="card">
+      <h3>2. Scores</h3>
+      <p>In Google Sheets, use <em>File &rarr; Download &rarr; Comma Separated Values (.csv)</em> and choose the file here. Or copy the cells and paste them below.</p>
+      <div class="field"><label for="file">CSV file</label><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"></div>
+      <div class="field"><label for="paste">...or paste the cells here</label>
+        <textarea id="paste" rows="5" spellcheck="false" placeholder="Team	Round 1	Round 2	Total"></textarea></div>
+
+      <div id="mapping" class="mapping" hidden>
+        <p id="mapping-note" class="hint"></p>
+        <p class="check"><label><input type="checkbox" id="map-header"> First row is a header</label></p>
+        <div class="field"><label for="map-team">Team names are in</label><select id="map-team"></select></div>
+        <fieldset>
+          <legend>Points</legend>
+          <p class="check"><label><input type="radio" name="map-mode" value="total"> One column is the total:</label>
+            <select id="map-total"></select></p>
+          <p class="check"><label><input type="radio" name="map-mode" value="sum"> Add these columns together:</label></p>
+          <div id="map-sum" class="sumcols"></div>
+        </fieldset>
+      </div>
+      <p id="parse-error" class="notice err" role="alert" hidden></p>
+    </div>
+
+    <div class="card" id="review-card" hidden>
+      <h3>3. Check the teams</h3>
+      <p id="summary" class="summary"></p>
+      <p class="actions" id="bulk" hidden>
+        <button type="button" id="bulk-new" class="small">Create all unmatched as new teams</button>
+        <button type="button" id="bulk-skip" class="small">Skip all unmatched</button>
+      </p>
+      <div class="table-wrap">
+        <table class="board review">
+          <caption>Scores to import</caption>
+          <thead><tr><th class="num">#</th><th>In your file</th><th>Team</th><th class="num">Points</th></tr></thead>
+          <tbody id="review-rows"></tbody>
+        </table>
+      </div>
+      <datalist id="all-teams"></datalist>
+      <ul id="blockers" class="notice err" hidden></ul>
+      <p class="actions"><button type="button" id="confirm" class="primary" disabled>Save scores</button></p>
+    </div>
+    <p id="import-ok" class="notice ok" role="status" hidden></p>
+    <p id="import-error" class="notice err" role="alert" hidden></p>
+  </section>
+
+  <!-- ---------- History ---------- -->
+  <section id="tab-history" hidden>
+    <p class="hint">Undo removes a night's scores. Teams that upload created, and that nobody has joined, are removed too. You can then upload that night again.</p>
+    <div class="table-wrap">
+      <table class="board">
+        <caption>Recent uploads</caption>
+        <thead><tr><th>Night</th><th>Type</th><th class="num">Teams</th><th>Uploaded</th><th></th></tr></thead>
+        <tbody id="history-rows"></tbody>
+      </table>
+    </div>
+    <p id="history-empty" class="status" hidden>No uploads yet.</p>
+    <p id="history-msg" class="notice ok" role="status" hidden></p>
+    <p id="history-error" class="notice err" role="alert" hidden></p>
+  </section>
+</div>

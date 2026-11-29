@@ -184,3 +184,73 @@ input[type="search"] { font-size: 16px; }
 details.waiting { margin-top: 16px; border: 2px ridge var(--pink); padding: 6px 10px; background: rgba(34, 0, 68, 0.6); }
 details.waiting summary { cursor: pointer; font-weight: bold; color: var(--lime); }
 .waiting-list li { padding: 6px 8px; overflow-wrap: anywhere; }
+
+/* ---------- Admin ---------- */
+.who { text-align: right; font-size: 0.85rem; margin: 0 0 8px; }
+button.small { padding: 2px 10px; font-size: 0.85rem; }
+button.primary { background: #ffcc00; font-weight: bold; font-size: 1.05rem; padding: 8px 18px; }
+button[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.tab { background: #333399; color: #fff; border: 3px outset #6666ff; padding: 6px 12px; font-weight: bold; }
+.tab.active { background: #ffcc00; color: #000; border-style: inset; }
+
+.card { border: 3px ridge var(--cyan); padding: 10px 14px; margin-bottom: 14px; background: rgba(0, 0, 60, 0.6); }
+.card h3 { margin-top: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 14px; align-items: end; }
+.card .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.card .field > label { color: var(--lime); font-weight: bold; }
+.card input[type="text"], .card input[type="date"], .card input[type="number"], .card input[type="file"], .card textarea, .card select {
+  font: inherit; font-size: 16px; color: #000; background: #ffffcc; border: 2px inset #999; padding: 5px; max-width: 100%;
+}
+.card textarea { width: 100%; font-family: "Courier New", monospace; font-size: 14px; }
+.card .check { margin: 4px 0; }
+label.inline { display: inline-flex; gap: 4px; align-items: center; margin-right: 10px; font-weight: normal; color: var(--text); }
+.mapping { border-top: 2px dashed var(--pink); margin-top: 10px; padding-top: 8px; }
+.sumcols { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0 24px; }
+fieldset { border: 2px ridge var(--pink); margin: 8px 0; }
+fieldset legend { color: var(--yellow); }
+.summary { font-weight: bold; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+table.review td.src { word-break: break-word; max-width: 220px; }
+table.review td.teamcell { min-width: 230px; }
+table.review select, table.review input.pick { width: 100%; font-size: 15px; color: #000; background: #ffffcc; border: 2px inset #999; padding: 3px; margin-bottom: 3px; }
+table.review input.pts { width: 5.5em; text-align: right; font-size: 15px; color: #000; background: #ffffcc; border: 2px inset #999; padding: 3px; }
+table.review tr.state-unresolved td { background: #4a1a00; }
+table.review tr.state-new td { background: #003a33; }
+table.review tr.state-skip td { opacity: 0.55; }
+.rowmsg { font-size: 0.8rem; }
+.rowmsg.bad { color: #ff9999; }
+ul.notice { list-style: disc inside; }
+tr.undone td { opacity: 0.55; }
+
+/* QR display */
+.qr-stage { background: #fff; color: #000; text-align: center; padding: 14px; max-width: 520px; margin: 0 auto 12px; }
+.qr-stage canvas { width: 100%; max-width: 480px; height: auto; image-rendering: pixelated; display: block; margin: 0 auto; }
+.qr-caption { font-weight: bold; margin: 8px 0 0; font-size: 1.1rem; }
+.qr-stage:fullscreen { display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: none; }
+.qr-stage:fullscreen canvas { max-width: min(90vh, 90vw); }
+
+@media print {
+  body::before { display: none; }
+  html, body { background: #fff !important; }
+  .masthead, footer, nav, .tabs, .who, .no-print, h2, #boot { display: none !important; }
+  main { background: #fff; border: 0; padding: 0; }
+  .qr-stage { border: 0; max-width: none; }
+}
+
+/* Narrow screens: show each score row as a stacked card instead of a squeezed table */
+@media (max-width: 640px) {
+  table.review thead { display: none; }
+  table.review, table.review tbody, table.review tr, table.review td { display: block; width: 100%; }
+  table.review tr { margin-bottom: 10px; border: 2px solid #2a2a99; }
+  table.review td { border: 0; }
+  table.review td.src, table.review td.teamcell { max-width: none; min-width: 0; }
+  table.review td:first-child { text-align: left; font-size: 0.8rem; color: var(--lime); padding-bottom: 0; }
+  table.review td:first-child::before { content: "Row "; }
+  table.review td:last-child { text-align: left; }
+  table.review td:last-child::before { content: "Points: "; }
+}
+
+#qr-link { width: 100%; max-width: 560px; font-size: 14px; color: #000; background: #ffffcc; border: 2px inset #999; padding: 5px; }
