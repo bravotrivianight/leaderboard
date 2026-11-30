@@ -3,9 +3,6 @@ layout: default
 title: Admin
 permalink: /admin/
 noindex: true
-scripts:
-  - /assets/js/vendor/qrcode.js
-  - /assets/js/scores-lib.js
 script: /assets/js/admin.js
 ---
 <h2>&#128273; Admin</h2>
@@ -147,3 +144,7 @@ script: /assets/js/admin.js
     <p id="history-error" class="notice err" role="alert" hidden></p>
   </section>
 </div>
+
+<!-- Helper scripts for this page. They load before admin.js (which the layout adds after the page content). -->
+<script src="{{ '/assets/js/qrcode.js' | relative_url }}"></script>
+<script src="{{ '/assets/js/scores-lib.js' | relative_url }}"></script>

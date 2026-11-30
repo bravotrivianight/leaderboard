@@ -66,7 +66,13 @@
   }
   function login(email, password) {
     return authCall("token?grant_type=password", { email: email, password: password }).then(function (r) {
-      if (!r.ok) throw new Error(r.status === 400 ? "Wrong email or password." : "Could not log in (error " + r.status + ").");
+      if (!r.ok) {
+        var code = r.data && (r.data.error_code || r.data.code);
+        if (code === "email_not_confirmed") {
+          throw new Error("That account's email isn't confirmed yet. In Supabase (Authentication > Users), delete it and create it again with \"Auto Confirm User\" ticked.");
+        }
+        throw new Error(r.status === 400 ? "Wrong email or password." : "Could not log in (error " + r.status + ").");
+      }
       S.session = toSession(r.data, email);
       saveSession(S.session);
     });
@@ -721,6 +727,15 @@
   }
 
   function boot() {
+    var missing = [];
+    if (!window.QRCodeLib) missing.push("qrcode.js");
+    if (!window.ScoresLib) missing.push("scores-lib.js");
+    if (missing.length) {
+      $("boot").textContent = "Part of this page didn't load: " + missing.join(", ") +
+        ". Check that the file(s) are in assets/js/ and pushed to GitHub, then hard-refresh (Ctrl+Shift+R).";
+      $("boot").className = "status error";
+      return;
+    }
     if (!api.configured()) {
       $("boot").textContent = "This site isn't connected yet: add the Supabase anon key to _config.yml.";
       $("boot").className = "status error";

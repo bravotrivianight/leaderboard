@@ -254,3 +254,9 @@ tr.undone td { opacity: 0.55; }
 }
 
 #qr-link { width: 100%; max-width: 560px; font-size: 14px; color: #000; background: #ffffcc; border: 2px inset #999; padding: 5px; }
+
+/* Header: keep the stacked star / title / star layout all the way up to 476px wide
+   (otherwise one star sits beside the title and the other wraps below it). */
+@media (max-width: 476px) {
+  .masthead h1 { flex-direction: column; }
+}
