@@ -28,6 +28,7 @@ script: /assets/js/admin.js
     <button type="button" class="tab active" data-tab="qr" role="tab">Tonight's QR code</button>
     <button type="button" class="tab" data-tab="scores" role="tab">Enter scores</button>
     <button type="button" class="tab" data-tab="history" role="tab">History &amp; undo</button>
+    <button type="button" class="tab" data-tab="emails" role="tab">Emails</button>
   </div>
 
   <!-- ---------- QR ---------- -->
@@ -110,14 +111,23 @@ script: /assets/js/admin.js
     <div class="card" id="review-card" hidden>
       <h3>3. Check the teams</h3>
       <p id="summary" class="summary"></p>
-      <p class="actions" id="bulk" hidden>
-        <button type="button" id="bulk-new" class="small">Create all unmatched as new teams</button>
-        <button type="button" id="bulk-skip" class="small">Skip all unmatched</button>
-      </p>
+      <div id="bulk" class="bulkbar" hidden>
+        <p class="actions">
+          <button type="button" id="sel-unmatched" class="small">Select all unmatched</button>
+          <button type="button" id="sel-none" class="small">Select none</button>
+          <span id="sel-count" class="hint" aria-live="polite">0 selected</span>
+        </p>
+        <p class="actions">
+          <button type="button" id="bulk-new" class="small" disabled>Create selected as new teams</button>
+          <button type="button" id="bulk-skip" class="small" disabled>Skip selected</button>
+        </p>
+        <p class="hint">Tick rows to select them. Shift-click a second row to select everything in between.</p>
+        <p id="bulk-msg" class="notice ok" role="status" hidden></p>
+      </div>
       <div class="table-wrap">
         <table class="board review">
           <caption>Scores to import</caption>
-          <thead><tr><th class="num">#</th><th>In your file</th><th>Team</th><th class="num">Points</th></tr></thead>
+          <thead><tr><th class="num">Row</th><th>In your file</th><th>Team</th><th class="num">Points</th></tr></thead>
           <tbody id="review-rows"></tbody>
         </table>
       </div>
@@ -127,6 +137,28 @@ script: /assets/js/admin.js
     </div>
     <p id="import-ok" class="notice ok" role="status" hidden></p>
     <p id="import-error" class="notice err" role="alert" hidden></p>
+  </section>
+
+  <!-- ---------- Emails ---------- -->
+  <section id="tab-emails" hidden>
+    <p id="contact-counts" class="summary">Loading...</p>
+    <p class="hint">Only people who ticked the email box and haven't unsubscribed are included. The list downloads <strong>encrypted</strong>: this website and the database can't read the addresses, and neither can anyone who gets hold of the file. It is opened on your own computer with the private key from your password manager.</p>
+    <p class="actions"><button type="button" id="export-btn" class="primary" disabled>Download encrypted list</button></p>
+    <p id="last-export" class="hint"></p>
+    <p id="export-ok" class="notice ok" role="status" hidden></p>
+    <p id="export-error" class="notice err" role="alert" hidden></p>
+
+    <div class="card">
+      <h3>How to read the list</h3>
+      <ol>
+        <li>Open a terminal in your <code>leaderboard</code> project folder (the one with <code>scripts/decrypt-emails.mjs</code>).</li>
+        <li>Run: <code>node scripts/decrypt-emails.mjs ~/Downloads/trivia-contacts-ENCRYPTED-<em>DATE</em>.csv</code></li>
+        <li>Paste your <strong>private key</strong> when asked. Nothing shows on screen as you paste. Press Enter.</li>
+        <li>It writes <code>trivia-contacts-DECRYPTED-<em>DATE</em>.csv</code> next to the download, with columns Email, Team, Signed up.</li>
+        <li>Use it (for example, paste the Email column into the BCC line), then <strong>delete both files</strong>. The decrypted one is plain text.</li>
+      </ol>
+      <p class="hint">Download a fresh list each time you email people, so anyone who unsubscribed since the last one is left out. Always put addresses in BCC, and include a way to unsubscribe: the site has an <a href="../unsubscribe/">unsubscribe page</a> you can link to.</p>
+    </div>
   </section>
 
   <!-- ---------- History ---------- -->

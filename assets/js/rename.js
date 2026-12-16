@@ -5,10 +5,10 @@
   var busy = false;
 
   var MESSAGES = {
-    not_found: "We don't recognize that email on a team. Join a team at the venue on trivia night first.",
+    not_found: "We don't recognize that email on a team. Join a team onat an event first.",
     not_captain: "Only your team captain can rename the team. That's usually whoever started it.",
     rename_closed: "Renaming isn't open right now. It opens when each night's scores are posted and stays open for about a week.",
-    already_renamed: "Your team already used its rename for this trivia night. Next event, new name!",
+    already_renamed: "Your team already used its rename for this event. Next event, new name!",
     name_taken: "That name is taken, or too close to one that is (old team names count too). Try another!",
     bad_email: "That email address doesn't look right.",
     bad_team_name: "Team names need to be 1 to 50 characters.",

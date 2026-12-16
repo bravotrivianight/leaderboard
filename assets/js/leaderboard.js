@@ -128,7 +128,7 @@
     setStatus("Loading the standings... please wait (dial-up speed)");
     $("table-wrap").hidden = true;
     var args = { p_event_id: $("night").value || null, p_since: $("season").value || null };
-    return api.rpc("get_event_standings", args).then(function (rows) {
+    return api.rpcAll("get_event_standings", args).then(function (rows) {
       state.rows = rows;
       state.showAll = false;
       describeNight();

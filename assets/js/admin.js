@@ -15,7 +15,7 @@
     layout: null, map: null, entries: [], skipped: [],
     review: [], decisions: {},
     index: null, teamByName: {},
-    seq: 0, saving: false, countsTouched: false,
+    seq: 0, saving: false, countsTouched: false, lastClicked: -1,
   };
 
   // ============================================================
@@ -77,13 +77,16 @@
       saveSession(S.session);
     });
   }
+  var refreshing = null;   // if several requests find the login expired at once, they share ONE refresh
   function refreshSession() {
+    if (refreshing) return refreshing;
     if (!S.session || !S.session.refresh_token) return Promise.reject(new Error("expired"));
-    return authCall("token?grant_type=refresh_token", { refresh_token: S.session.refresh_token }).then(function (r) {
+    refreshing = authCall("token?grant_type=refresh_token", { refresh_token: S.session.refresh_token }).then(function (r) {
       if (!r.ok) throw new Error("expired");
       S.session = toSession(r.data, S.session.email);
       saveSession(S.session);
-    });
+    }).then(function () { refreshing = null; }, function (e) { refreshing = null; throw e; });
+    return refreshing;
   }
   function ensureFresh() {
     if (!S.session) return Promise.reject(new Error("expired"));
@@ -110,18 +113,34 @@
         return r;
       })
       .then(function (r) {
+        if (r.status === 416) return [];
         if (!r.ok) {
           var raw = (r.data && (r.data.message || r.data.msg)) || ("Server error " + r.status);
           var e = new Error(String(raw).replace(/^[a-z_]+: /, ""));
           e.raw = String(raw);
           throw e;
         }
-        return r.data;
+        return Array.isArray(r) ? r : r.data;
       }, function (e) {
         if (e && e.message === "expired") { signOut("Your session ended. Please log in again."); throw new Error("Session ended"); }
         if (e && e.name === "TypeError") throw new Error("Couldn't reach the server. Check the internet connection and try again.");
         throw e;
       });
+  }
+
+  /** Like arpc(), but for lists that might pass 1000 rows (the API returns at most 1000 per request). */
+  function arpcAll(fn, args) {
+    var PAGE = 1000, all = [], prevFirst = null;
+    function page(n) {
+      return arpc(fn + "?limit=" + PAGE + "&offset=" + n * PAGE, args).then(function (rows) {
+        var first = rows.length ? JSON.stringify(rows[0]) : null;
+        if (n > 0 && first !== null && first === prevFirst) return all;     // offset ignored: don't loop
+        prevFirst = first;
+        all = all.concat(rows);
+        return rows.length === PAGE && n < 99 ? page(n + 1) : all;
+      });
+    }
+    return page(0);
   }
 
   // ============================================================
@@ -161,13 +180,14 @@
   // Tabs
   // ============================================================
   function showTab(name) {
-    ["qr", "scores", "history"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
+    ["qr", "scores", "history", "emails"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       b.className = "tab" + (b.getAttribute("data-tab") === name ? " active" : "");
     });
     if (name === "qr") loadQR();
     if (name === "scores") initScores();
     if (name === "history") loadHistory();
+    if (name === "emails") loadContacts();
   }
 
   // ============================================================
@@ -326,7 +346,7 @@
   // ============================================================
   function ensureIndex() {
     if (S.index) return Promise.resolve(S.index);
-    return arpc("admin_list_team_names").then(function (list) {
+    return arpcAll("admin_list_team_names").then(function (list) {
       S.index = L.buildIndex(list);
       S.teamByName = {};
       var dl = $("all-teams");
@@ -345,7 +365,8 @@
   function isNameIssue(msg) { return msg.indexOf("team name") !== -1 || msg.indexOf("Name is longer") !== -1; }
 
   function refreshEntries() {
-    clearMessages(["import-ok", "import-error"]);
+    clearMessages(["import-ok", "import-error", "bulk-msg"]);
+    S.lastClicked = -1;
     var res = L.buildEntries(S.layout, S.map);
     S.entries = res.entries;
     S.skipped = res.skipped;
@@ -370,7 +391,7 @@
             entry: e, state: "unresolved", teamId: null, teamName: "", exact: null, suggestions: [],
             nameIssues: e.issues.filter(isNameIssue),
             pointsIssue: e.issues.filter(function (m) { return !isNameIssue(m); })[0] || "",
-            pickMsg: "",
+            pickMsg: "", selected: false,
           };
           if (exact[i] && e.name) {
             rec.exact = { team_id: exact[i].team_id, team_name: exact[i].team_name };
@@ -457,13 +478,76 @@
     return td;
   }
 
+  // ---------- multi-select ----------
+  function selectCell(rec, i) {
+    var td = el("td", "num selcell");
+    var label = el("label", "selrow");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!rec.selected;
+    cb.setAttribute("aria-label", "Select row " + rec.entry.line);
+    cb.addEventListener("click", function (ev) { onSelectClick(i, cb.checked, ev.shiftKey); });
+    label.appendChild(cb);
+    label.appendChild(el("span", "rownum", String(rec.entry.line)));
+    td.appendChild(label);
+    return td;
+  }
+
+  function onSelectClick(i, checked, shift) {
+    var from = shift && S.lastClicked >= 0 ? Math.min(S.lastClicked, i) : i;
+    var to = shift && S.lastClicked >= 0 ? Math.max(S.lastClicked, i) : i;
+    for (var k = from; k <= to; k++) S.review[k].selected = checked;
+    S.lastClicked = i;
+    syncSelectionUI();
+  }
+
+  /** Updates checkboxes, row highlighting, the count, and which bulk buttons are enabled. */
+  function syncSelectionUI() {
+    var rowEls = $("review-rows").children, n = 0;
+    S.review.forEach(function (rec, i) {
+      if (rec.selected) n++;
+      var tr = rowEls[i];
+      if (!tr) return;
+      var cb = tr.querySelector(".selcell input");
+      if (cb) cb.checked = !!rec.selected;
+      tr.classList.toggle("selected", !!rec.selected);
+    });
+    $("sel-count").textContent = n + " selected";
+    $("bulk-new").disabled = n === 0;
+    $("bulk-skip").disabled = n === 0;
+  }
+
+  function selectWhere(test) {
+    S.review.forEach(function (rec) { rec.selected = test(rec); });
+    S.lastClicked = -1;
+    say("bulk-msg", "");
+    syncSelectionUI();
+  }
+
+  /** Applies "new" or "skip" to every selected row. Rows that can't become new teams are left as they were. */
+  function applyBulk(state) {
+    var changed = 0, left = 0;
+    S.review.forEach(function (rec) {
+      if (!rec.selected) return;
+      if (state === "new" && !nameCanBeNew(rec)) { left++; return; }
+      remember(rec, state);
+      changed++;
+    });
+    S.review.forEach(function (rec) { rec.selected = false; });
+    S.lastClicked = -1;
+    renderReview();
+    var msg = changed + (state === "new" ? " row" + (changed === 1 ? "" : "s") + " set to create new teams." : " row" + (changed === 1 ? "" : "s") + " skipped.");
+    if (left) msg += " " + left + " selected row" + (left === 1 ? " was" : "s were") + " left alone because " + (left === 1 ? "it already matches" : "they already match") + " an existing team or " + (left === 1 ? "has" : "have") + " a name problem.";
+    say("bulk-msg", msg);
+  }
+
   function renderReview() {
     var tbody = $("review-rows");
     tbody.textContent = "";
     S.review.forEach(function (rec, i) {
       var tr = el("tr", "state-" + rec.state);
       tr.setAttribute("data-row", String(i));
-      tr.appendChild(el("td", "num", String(rec.entry.line)));
+      tr.appendChild(selectCell(rec, i));
 
       var src = el("td", "src");
       src.appendChild(el("div", "", rec.entry.rawName || "(blank)"));
@@ -484,6 +568,8 @@
       tr.appendChild(pts);
       tbody.appendChild(tr);
     });
+    $("bulk").hidden = S.review.length === 0;
+    syncSelectionUI();
     analyze();
   }
 
@@ -543,7 +629,6 @@
     if (S.skipped.length) text += " Ignored summary row" + (S.skipped.length === 1 ? "" : "s") + ": " +
       S.skipped.map(function (s) { return "\"" + s.name + "\" (row " + s.line + ")"; }).join(", ") + ".";
     $("summary").textContent = text;
-    $("bulk").hidden = unresolved === 0;
 
     var blockers = [];
     if (unresolved) blockers.push(unresolved + " row" + (unresolved === 1 ? " needs" : "s need") + " a team choice (match it, create a new team, or skip it).");
@@ -557,15 +642,6 @@
     ul.hidden = blockers.length === 0;
     $("confirm").disabled = blockers.length > 0 || S.saving;
     S.stats = { active: active, created: created, total: total };
-  }
-
-  function bulk(state) {
-    S.review.forEach(function (rec) {
-      if (rec.state !== "unresolved") return;
-      if (state === "new" && !nameCanBeNew(rec)) return;
-      remember(rec, state);
-    });
-    renderReview();
   }
 
   // ============================================================
@@ -653,6 +729,57 @@
   }
 
   // ============================================================
+  // Emails tab: download the ENCRYPTED contact list
+  // ============================================================
+  function csvField(v) {
+    var t = String(v == null ? "" : v);
+    return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+
+  /** ciphertext,team,signed_up  (the decrypt script reads exactly this layout) */
+  function contactsCsv(rows) {
+    var lines = ["ciphertext,team,signed_up"];
+    rows.forEach(function (r) { lines.push([csvField(r.ciphertext), csvField(r.team || ""), csvField(r.signed_up || "")].join(",")); });
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function loadContacts() {
+    say("export-error", "");
+    return arpc("admin_contact_counts").then(function (c) {
+      var n = function (x) { return Number(x || 0).toLocaleString(); };
+      $("contact-counts").textContent = n(c.players) + " players have signed up. " + n(c.contactable) +
+        " opted in to emails and haven't unsubscribed (they'll be in the list). " + n(c.unsubscribed) + " unsubscribed.";
+      $("export-btn").disabled = !Number(c.contactable);
+      $("last-export").textContent = c.last_export_at
+        ? "Last download: " + fmtDateTime(c.last_export_at) + (c.last_export_by ? " by " + c.last_export_by : "") +
+          " (" + n(c.last_export_rows) + " addresses)."
+        : "Nobody has downloaded the list yet.";
+    }).catch(function (e) { if (e.message !== "Session ended") say("export-error", e.message); });
+  }
+
+  function downloadContacts() {
+    var btn = $("export-btn");
+    btn.disabled = true;
+    say("export-error", "");
+    say("export-ok", "");
+    arpc("admin_export_contacts").then(function (rows) {
+      var name = "trivia-contacts-ENCRYPTED-" + todayISO() + ".csv";
+      var blob = new Blob([contactsCsv(rows)], { type: "text/csv" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      say("export-ok", "Downloaded " + rows.length.toLocaleString() + " encrypted address" + (rows.length === 1 ? "" : "es") +
+        " as " + name + ". Decrypt it on your own computer (steps below).");
+    }).catch(function (e) {
+      if (e.message !== "Session ended") say("export-error", e.message);
+    }).then(function () { return loadContacts(); });
+  }
+
+  // ============================================================
   // Wiring
   // ============================================================
   function initScores() {
@@ -699,6 +826,9 @@
         .catch(function (e) { if (e.message !== "Session ended") say("qr-error", e.message); });
     });
 
+    // Emails tab
+    $("export-btn").addEventListener("click", downloadContacts);
+
     // Scores tab
     $("ev-format").addEventListener("change", syncCounts);
     $("ev-counts").addEventListener("change", function () { S.countsTouched = true; });
@@ -721,8 +851,10 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="map-mode"]'), function (r) { r.addEventListener("change", readMapping); });
 
-    $("bulk-new").addEventListener("click", function () { bulk("new"); });
-    $("bulk-skip").addEventListener("click", function () { bulk("skip"); });
+    $("sel-unmatched").addEventListener("click", function () { selectWhere(function (r) { return r.state === "unresolved"; }); });
+    $("sel-none").addEventListener("click", function () { selectWhere(function () { return false; }); });
+    $("bulk-new").addEventListener("click", function () { applyBulk("new"); });
+    $("bulk-skip").addEventListener("click", function () { applyBulk("skip"); });
     $("confirm").addEventListener("click", save);
   }
 

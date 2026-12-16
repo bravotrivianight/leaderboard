@@ -51,7 +51,7 @@
       $("team-label").textContent = "Pick a team name";
       $("team-results").textContent = "";
       $("team-results").hidden = true;
-      $("mode-help").textContent = "You'll be the team captain. You can rename the team after each trivia night, and teammates can join it with any name it has used.";
+      $("mode-help").textContent = "You'll be the team captain. You can rename the team after each event, and teammates can join it with any name it has used.";
     } else {
       $("team-label").textContent = "Find your team (start typing)";
       $("mode-help").textContent = "Search by the team's current name or any former name. If you're on another team, you'll be moved.";
@@ -138,7 +138,7 @@
     }
     switch (code) {
       case "created":
-        return done("Team created!", "Welcome, ", team, "! You're the captain. Your team shows up on the leaderboard after its first scored trivia night.");
+        return done("Team created!", "Welcome, ", team, "! You're the captain. Your team shows up on the leaderboard after its first scored event.");
       case "claimed":
         return done("Team claimed!", "You've claimed ", team, ". Its points are already on the leaderboard.");
       case "exists":

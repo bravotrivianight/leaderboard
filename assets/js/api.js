@@ -28,6 +28,33 @@
     });
   }
 
+  var PAGE = 1000;     // the Supabase API returns at most this many rows per request by default
+  var MAX_PAGES = 100;
+
+  /** Like rpc(), but for lists that might pass 1000 rows: fetches page after page and joins them. */
+  function rpcAll(fn, args) {
+    var all = [], prevFirst = null;
+    function page(n) {
+      return fetch(cfg.supabaseUrl + "/rest/v1/rpc/" + fn + "?limit=" + PAGE + "&offset=" + n * PAGE, {
+        method: "POST", headers: headers(), body: JSON.stringify(args || {}),
+      }).then(function (res) {
+        if (res.status === 416) return [];                       // asked for a page past the end
+        if (!res.ok) throw new Error(fn + " failed with HTTP " + res.status);
+        return res.json();
+      }).then(function (rows) {
+        var first = rows.length ? JSON.stringify(rows[0]) : null;
+        if (n > 0 && first !== null && first === prevFirst) {     // the server ignored the offset: stop, don't loop forever
+          if (window.console) console.warn(fn + ": paging not honoured; list may be incomplete");
+          return all;
+        }
+        prevFirst = first;
+        all = all.concat(rows);
+        return rows.length === PAGE && n + 1 < MAX_PAGES ? page(n + 1) : all;
+      });
+    }
+    return page(0);
+  }
+
   /** Calls a server function (signup, join, rename...). Resolves {status, data} even for 4xx/5xx. */
   function callFunction(name, opts) {
     opts = opts || {};
@@ -62,6 +89,6 @@
   }
 
   window.TriviaAPI = {
-    cfg: cfg, configured: configured, rpc: rpc, callFunction: callFunction, fmtDate: fmtDate, el: el,
+    cfg: cfg, configured: configured, rpc: rpc, rpcAll: rpcAll, callFunction: callFunction, fmtDate: fmtDate, el: el,
   };
 })();

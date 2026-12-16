@@ -248,7 +248,7 @@ tr.undone td { opacity: 0.55; }
   table.review td { border: 0; }
   table.review td.src, table.review td.teamcell { max-width: none; min-width: 0; }
   table.review td:first-child { text-align: left; font-size: 0.8rem; color: var(--lime); padding-bottom: 0; }
-  table.review td:first-child::before { content: "Row "; }
+  table.review .rownum::before { content: "Row "; }
   table.review td:last-child { text-align: left; }
   table.review td:last-child::before { content: "Points: "; }
 }
@@ -260,3 +260,10 @@ tr.undone td { opacity: 0.55; }
 @media (max-width: 476px) {
   .masthead h1 { flex-direction: column; }
 }
+
+/* Multi-select in the review table */
+.bulkbar { border: 2px dashed var(--pink); padding: 6px 10px; margin: 8px 0 12px; }
+.bulkbar .actions { margin: 4px 0; align-items: center; }
+label.selrow { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+label.selrow input { width: 18px; height: 18px; }
+table.review tr.selected td { box-shadow: inset 0 0 0 2px var(--yellow); }

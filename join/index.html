@@ -6,30 +6,31 @@ script: /assets/js/join.js
 ---
 <h2>&#11088; Join the Fun! &#11088;</h2>
 
-<noscript><p>This page needs JavaScript to work. Sorry! (It was 1998 once.)</p></noscript>
+<noscript><p>This page needs JavaScript to work. Sorry, admin doesn't like it either.</p></noscript>
 
 <p id="state-loading" class="status">Checking your QR code...</p>
 
 <div id="state-noscan" hidden>
-  <p class="lede">To sign up or switch teams, <strong>scan the QR code at the venue</strong> on trivia night.</p>
-  <p class="lede">Already on a team? You can <a href="{{ '/rename/' | relative_url }}">rename it</a>, or peek at the <a href="{{ '/' | relative_url }}">leaderboard</a>.</p>
-
+  <p class="lede"><strong>How it works:</strong></p>
+  <p class="lede">If it's your first time: scan the QR code to sign up with your team name and email address (only one email required per team).</p>
+  <p class="lede">If you're joining a team that's already registered: you <strong>don't have to do anything!</strong> Only team scores are tracked.</p>
+  <p class="lede">Started a team and want to change name? If you were the first person to claim a team name, you can <a href="{{ '/rename/' | relative_url }}">pick a new name</a>. <aside>Sorry, but duplicate names are rejected. You can come up with something better anyway.</aside></p>
   <div class="form">
     <div class="field">
-      <label for="lookup">Is your team already registered? Look it up:</label>
+      <label for="lookup">Already on a team? Look it up, join with your email address and Bravo Trivia Night will keep you in the loop on our events.</label>
       <input type="search" id="lookup" maxlength="50" autocomplete="off" spellcheck="false" placeholder="Type at least 2 letters">
     </div>
     <ul id="lookup-results" class="results" aria-live="polite" hidden></ul>
-    <p class="hint">Found it? To join, scan the QR code at the venue on trivia night.</p>
+    <p class="hint">Found it? Enter it and scan the QR code.</p>
   </div>
 </div>
 
 <div id="state-expired" hidden>
-  <p class="notice err">This QR code has expired. Please scan the fresh one at the venue.</p>
+  <p class="notice err">This QR code has expired. Please scan the fresh one.</p>
 </div>
 
 <div id="state-error" hidden>
-  <p class="notice err">We couldn't reach the server. Please refresh the page in a minute.</p>
+  <p class="notice err">We couldn't reach the server. Tell Michelle or Andrew, please.</p>
 </div>
 
 <div id="state-done" hidden>
@@ -61,7 +62,7 @@ script: /assets/js/join.js
   </div>
 
   <div class="field check">
-    <label><input type="checkbox" id="contact"> Yes, you may email me about Bravo Trivia Night (announcements, prizes). I can unsubscribe any time.</label>
+    <label><input type="checkbox" id="contact"> Yes, you may email me about Bravo Trivia Night (announcements, prizes). I can unsubscribe any time and my email is never shared.</label>
   </div>
 
   <!-- Honeypot: invisible to people. Bots tend to fill it in, and then we ignore them. -->

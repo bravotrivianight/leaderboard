@@ -80,9 +80,10 @@
     if (!rows.length) return null;
     var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
     var first = rows[0];
-    var hasHeader = rows.length > 1 && !first.some(isNum) &&
-      rows.slice(1).some(function (r) { return r.some(isNum); });
-    if (opts && typeof opts.hasHeader === "boolean") hasHeader = opts.hasHeader && rows.length > 1;
+    // A lone row with no numbers in it is a header with nothing under it (e.g. an empty template), not a team.
+    var hasHeader = !first.some(isNum) &&
+      (rows.length === 1 || rows.slice(1).some(function (r) { return r.some(isNum); }));
+    if (opts && typeof opts.hasHeader === "boolean") hasHeader = opts.hasHeader;
     var header = [];
     for (var c = 0; c < width; c++) header.push(hasHeader ? (first[c] || "") : "Column " + (c + 1));
     var body = rows.slice(hasHeader ? 1 : 0);
